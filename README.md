@@ -41,26 +41,27 @@ Movie reviews are sequential text: the order and context of words can change the
 
 For example, the sentiment conveyed by a phrase such as "the story was not good" depends on the relationship between the words, not simply on the presence of the word "good."
 
-LSTM is therefore a reasonable baseline architecture for this sequence-classification problem.
+LSTM is therefore a reasonable architecture for this sequence-classification problem.
 
 ## Solution approach
 
 1. **Load the data** – retrieve the IMDb training and test datasets.
 2. **Limit the vocabulary** – keep the 10,000 most frequent word IDs.
 3. **Prepare sequences** – pad or truncate reviews to a consistent length of 200 tokens.
-4. **Create embeddings** – learn a 64-dimensional representation for each word ID.
-5. **Learn sequence patterns** – pass the embedded review through an LSTM layer with 64 units.
-6. **Classify sentiment** – use a dense layer and sigmoid output to estimate positive sentiment probability.
-7. **Evaluate** – measure performance on the held-out test set.
+4. **Create embeddings** – learn a 128-dimensional representation for each word ID.
+5. **Learn sequence patterns** – pass the embedded review through an LSTM layer with 64 units and dropout.
+6. **Classify sentiment** – use a dense layer with ReLU, dropout, and a sigmoid output to estimate positive sentiment probability.
+7. **Evaluate** – measure performance on the held-out test set and inspect training/validation curves.
 
 ## Model architecture
 
 | Layer | Configuration | Purpose |
 |---|---|---|
 | Input | 200 tokens | Receives a fixed-length review sequence |
-| Embedding | 10,000 vocabulary size, 64 dimensions | Converts token IDs into learned vectors |
-| LSTM | 64 units | Learns sequential patterns and context |
+| Embedding | 10,000 vocabulary size, 128 dimensions | Converts token IDs into learned vectors |
+| LSTM | 64 units, dropout 0.2 | Learns sequential patterns and context |
 | Dense | 32 units, ReLU | Learns a classification representation |
+| Dropout | 0.3 | Helps reduce overfitting |
 | Output | 1 unit, sigmoid | Produces positive sentiment probability |
 
 ### Training configuration
@@ -68,20 +69,23 @@ LSTM is therefore a reasonable baseline architecture for this sequence-classific
 - Optimizer: Adam
 - Loss function: Binary cross-entropy
 - Evaluation metric: Accuracy
-- Epochs: 5
+- Maximum epochs: 8
 - Batch size: 64
 - Validation split: 20% of the training data
+- Early stopping: monitors validation loss with patience of 2 and restores the best weights
 
 ## Results
 
-The recorded model evaluation on the held-out test dataset is:
+The latest recorded evaluation on the held-out test dataset is:
 
 | Metric | Result |
 |---|---:|
-| Test accuracy | **71.12%** |
-| Test loss | **0.6089** |
+| Test accuracy | **83.84%** |
+| Test loss | **0.4019** |
 
-These values reflect the recorded run in the notebook. They represent a baseline result, not a production-ready performance claim. The training and validation plots in the notebook can be used to inspect how the model learned across epochs.
+The improved model achieved 83.84% test accuracy in this run. Training accuracy reached 92.50%, while the final displayed validation accuracy was 84.04%. The difference suggests some overfitting may remain, so the model should be treated as a learning prototype rather than a production-ready classifier.
+
+The notebook also includes a sample prediction. The displayed example was classified as positive with a probability of 53.55%, while its actual label was negative. This illustrates that the model can make incorrect predictions even when its overall test accuracy is substantially higher than chance.
 
 ## Business value
 
@@ -99,16 +103,15 @@ For a real deployment, predictions should be aggregated and reviewed alongside o
 - It does not explain the reasons behind a review.
 - Sarcasm, irony, mixed opinions, and subtle language can be difficult to classify.
 - The result depends on the dataset and training configuration.
-- The current model is a learning baseline and would need further validation before business use.
+- The current model is a learning prototype and would need further validation before business use.
 
 ## Potential improvements
 
 - Tune vocabulary size and maximum review length.
 - Experiment with embedding dimensions and LSTM units.
-- Add dropout or recurrent dropout to help manage overfitting.
 - Evaluate precision, recall, F1-score, and a confusion matrix.
 - Test on reviews from a different source to assess generalization.
-- Compare the LSTM baseline with GRU and Transformer-based approaches.
+- Compare the LSTM model with GRU and Transformer-based approaches.
 
 ## Repository contents
 
